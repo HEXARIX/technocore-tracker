@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="did" content="did:key:z6MkqJLvAcH3wB7pjHhJcxpXVHAQ7GXxP3wC97oGRdMs8LDX" />
+  <title>Technocore Notes</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: sans-serif;
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .box {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: 20px;
+      margin: 0 0 12px;
+    }
+    h2 {
+      font-size: 15px;
+      margin: 0 0 10px;
+      color: #93c5fd;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      margin-top: 10px;
+      margin-bottom: 4px;
+      color: #cbd5e1;
+    }
+    input, textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 14px;
+    }
+    button {
+      margin-top: 12px;
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: none;
+      background: #38bdf8;
+      color: #0f172a;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.alt {
+      background: #334155;
+      color: #e2e8f0;
+      margin-left: 8px;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+    .check-row input {
+      width: auto;
+      margin: 0;
+    }
+    .msg {
+      margin-top: 8px;
+      font-size: 13px;
+      color: #4ade80;
+      min-height: 18px;
+    }
+    .foot {
+      font-size: 13px;
+      color: #94a3b8;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="box">
+      <h1>Technocore Onboarding Tracker</h1>
+
+      <label for="userDid">DID</label>
+      <input id="userDid" type="text" placeholder="did:..." />
+
+      <label for="seqNum">Lobby Sequence Number</label>
+      <input id="seqNum" type="text" placeholder="Sequence number" />
+
+      <label for="pubUrl">Public Link</label>
+      <input id="pubUrl" type="url" placeholder="https://..." />
+
+      <label for="noteText">Notes</label>
+      <textarea id="noteText" rows="3"></textarea>
+
+      <button type="button" onclick="saveItem()">Save</button>
+      <button type="button" class="alt" onclick="downloadJson()">Export JSON</button>
+      <div id="msg" class="msg"></div>
+    </div>
+
+    <div class="box">
+      <h2>Checklist</h2>
+      <div class="check-row">
+        <input id="chk1" type="checkbox" onchange="saveChecks()" />
+        <label for="chk1" style="margin:0;">Key and DID verified</label>
+      </div>
+      <div class="check-row">
+        <input id="chk2" type="checkbox" onchange="saveChecks()" />
+        <label for="chk2" style="margin:0;">Lobby intro signed and sequence saved</label>
+      </div>
+      <div class="check-row">
+        <input id="chk3" type="checkbox" onchange="saveChecks()" />
+        <label for="chk3" style="margin:0;">@FLOP_LABS and DID included in public work</label>
+      </div>
+      <div class="check-row">
+        <input id="chk4" type="checkbox" onchange="saveChecks()" />
+        <label for="chk4" style="margin:0;">Public link kept live</label>
+      </div>
+    </div>
+
+    <div class="box foot">
+      <div>@FLOP_LABS — Technocore</div>
+      <div>DID: <span id="myDid">did:key:z6MkqJLvAcH3wB7pjHhJcxpXVHAQ7GXxP3wC97oGRdMs8LDX</span></div>
+    </div>
+  </div>
+
+  <script>
+    const storageKey = 'tc_tracker_data';
+    const checkKey = 'tc_tracker_checks';
+
+    function init() {
+      const data = JSON.parse(localStorage.getItem(storageKey) || '{}');
+      document.getElementById('userDid').value = data.did || '';
+      document.getElementById('seqNum').value = data.seq || '';
+      document.getElementById('pubUrl').value = data.url || '';
+      document.getElementById('noteText').value = data.notes || '';
+
+      const checks = JSON.parse(localStorage.getItem(checkKey) || '{}');
+      ['chk1', 'chk2', 'chk3', 'chk4'].forEach(id => {
+        document.getElementById(id).checked = Boolean(checks[id]);
+      });
+    }
+
+    function saveItem() {
+      const data = {
+        did: document.getElementById('userDid').value.trim(),
+        seq: document.getElementById('seqNum').value.trim(),
+        url: document.getElementById('pubUrl').value.trim(),
+        notes: document.getElementById('noteText').value.trim()
+      };
+      localStorage.setItem(storageKey, JSON.stringify(data));
+      const el = document.getElementById('msg');
+      el.textContent = 'Saved.';
+      setTimeout(() => { el.textContent = ''; }, 2000);
+    }
+
+    function saveChecks() {
+      const checks = {};
+      ['chk1', 'chk2', 'chk3', 'chk4'].forEach(id => {
+        checks[id] = document.getElementById(id).checked;
+      });
+      localStorage.setItem(checkKey, JSON.stringify(checks));
+    }
+
+    function downloadJson() {
+      saveItem();
+      const raw = localStorage.getItem(storageKey) || '{}';
+      const blob = new Blob([raw], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'technocore-data.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    init();
+  </script>
+</body>
+</html>
